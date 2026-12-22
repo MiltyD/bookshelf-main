@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Книжная полка</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Книжная полка</h1>
+      <div class="search">
+        <input id="query" type="search" placeholder="Название или автор" aria-label="Поиск по названию или автору">
+        <button id="reset" hidden>Сбросить</button>
+      </div>
+      <button id="add" class="primary">+ Добавить книгу</button>
+    </header>
+
+    <div class="toolbar">
+      <nav aria-label="Статус книги">
+        <button value="all" aria-pressed="true">Все книги <b id="all">0</b></button>
+        <button value="planned">В планах <b id="planned">0</b></button>
+        <button value="reading">Читаю <b id="reading">0</b></button>
+        <button value="finished">Прочитано <b id="finished">0</b></button>
+      </nav>
+      <div class="tools">
+        <select id="sort" aria-label="Порядок книг">
+          <option value="added">По добавлению</option>
+          <option value="new">Сначала новые</option>
+          <option value="title">По названию</option>
+          <option value="author">По автору</option>
+          <option value="progress">По прогрессу ↓</option>
+          <option value="volume">По объёму ↓</option>
+          <option value="date">По дате прочтения ↓</option>
+        </select>
+        <button id="stats-open">Статистика</button>
+      </div>
+    </div>
+    <section id="shelf" aria-label="Книги"></section>
+    <p id="empty" role="status" hidden></p>
+  </main>
+
+  <template id="book">
+    <button class="book">
+      <span class="cover">
+        <span class="author"></span>
+        <strong class="title"></strong>
+      </span>
+      <span class="summary">
+        <span class="status"></span>
+        <span class="pages"></span>
+      </span>
+      <span class="progress-row">
+        <progress max="100" aria-label="Доля прочитанного"></progress>
+        <span class="percent"></span>
+      </span>
+    </button>
+  </template>
+
+  <dialog id="editor" aria-labelledby="heading">
+    <form id="book-form">
+      <div class="form-heading">
+        <h2 id="heading">Новая книга</h2>
+        <button type="button" id="history" hidden>История отметок</button>
+      </div>
+      <label>Название книги<input name="title" required></label>
+      <label>Автор<input name="author" required></label>
+      <div class="numbers">
+        <label>Всего страниц<input name="total_pages" type="number" min="1" max="10000" required></label>
+        <label>Прочитано<input name="current_page" type="number" min="0" value="0" aria-describedby="next" required></label>
+      </div>
+      <p id="next"></p>
+      <label id="finished-date" hidden>Дата прочтения
+        <input type="date" name="finished_on" min="1900-01-01">
+      </label>
+      <label>Заметка<textarea name="note" rows="3"></textarea></label>
+      <p id="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="remove">Удалить</button>
+        <button type="button" id="cancel">Отмена</button>
+        <button type="submit" class="primary" id="save">Сохранить</button>
+      </div>
+    </form>
+    <section id="history-view" hidden>
+      <h2 id="history-heading">История отметок</h2>
+      <p id="history-title"></p>
+      <p id="history-message" role="status"></p>
+      <div class="history-scroll">
+        <table id="history-table" aria-label="Изменения отметок по времени сохранения" hidden>
+          <thead>
+            <tr><th>Когда</th><th>Было</th><th>Стало</th><th>Разница</th></tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button id="back" class="primary">К карточке</button>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="stats" aria-labelledby="stats-title">
+    <div class="form-heading">
+      <h2 id="stats-title">Статистика чтения</h2>
+      <button id="stats-close">Закрыть</button>
+    </div>
+    <p id="stats-error" role="alert"></p>
+    <div id="stats-body" hidden>
+      <h3>Вся библиотека <span id="book-count"></span></h3>
+      <div id="distribution"></div>
+      <div class="year-row">
+        <h3>Прочитано по месяцам</h3>
+        <select id="year" aria-label="Год чтения"></select>
+      </div>
+      <div id="months"></div>
+      <p id="no-months" hidden>За этот год пока нет прочитанных книг.</p>
+      <p id="undated" hidden></p>
+      <div class="year-row">
+        <h3 id="year-summary"></h3>
+        <button id="goal-edit"></button>
+      </div>
+      <progress id="goal-progress" aria-label="Выполнение годовой цели" hidden></progress>
+      <p id="goal-result" role="status"></p>
+      <form id="goal-form" hidden>
+        <label>Цель на год в книгах
+          <input type="number" id="target" min="1" max="10000" required>
+        </label>
+        <div class="actions">
+          <button type="button" id="goal-clear">Убрать цель</button>
+          <button type="button" id="goal-cancel">Отмена</button>
+          <button class="primary" id="goal-save">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
